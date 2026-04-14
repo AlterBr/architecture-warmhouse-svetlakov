@@ -1,0 +1,29 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+Person(user, "Пользователь", "Владелец дома, управляет устройствами через веб-интерфейс")
+
+System_Ext(device, "Умные устройства", "Датчики температуры, реле, освещение, ворота и т.д.")
+
+System_Boundary(warmhouse, "WarmHouse Экосистема") {
+
+    Container(web, "Web-интерфейс", "React / Frontend", "Веб-приложение для пользователей")
+
+    Container(device_service, "Device Management Service", "Go", "Регистрация и управление устройствами")
+    Container(telemetry_service, "Telemetry Service", "Go", "Сбор и хранение телеметрии")
+    Container(control_service, "Control Service", "Go", "Управление отоплением, сценарии и автоматизация")
+
+    ContainerDb(db, "PostgreSQL", "База данных", "Хранит пользователей, устройства, настройки и историю")
+
+    Container( message_queue, "Message Broker", "RabbitMQ / Kafka", "Асинхронные события между сервисами")
+}
+
+Rel(user, web, "Использует", "HTTPS")
+Rel(web, device_service, "Управляет устройствами", "HTTPS API")
+Rel(web, control_service, "Запускает сценарии", "HTTPS API")
+Rel(device, telemetry_service, "Отправляет телеметрию", "MQTT / HTTP")
+Rel(telemetry_service, message_queue, "Публикует события", "")
+Rel(message_queue, control_service, "Доставляет события", "")
+Rel(control_service, device_service, "Получает статус устройств", "HTTPS")
+
+@enduml

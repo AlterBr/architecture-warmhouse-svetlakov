@@ -1,0 +1,23 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+Person(user, "Пользователь", "Владелец дома\nУправляет отоплением и просматривает температуру через веб-интерфейс")
+
+System_Ext(sensor, "Датчики температуры", "IoT-датчики в домах\nОтправляют данные о температуре")
+
+System_Boundary(warmhouse, "WarmHouse System") {
+    System(monolith, "Монолитное приложение", "Go + PostgreSQL\nОбработка запросов, бизнес-логика и хранение данных")
+}
+
+Rel(user, monolith, "Включает/выключает отопление, устанавливает температуру, просматривает показания", "HTTPS")
+Rel(sensor, monolith, "Предоставляет данные о температуре по запросу сервера", "Синхронный запрос (pull-модель)")
+
+note right of monolith
+  Текущая архитектура (As-Is):
+  • Монолит на Go
+  • Единая БД PostgreSQL
+  • Только управление отоплением
+  • 100 активных пользователей и устройств
+end note
+
+@enduml

@@ -1,0 +1,15 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+Container_Boundary(telemetry_svc, "Telemetry Service") {
+
+    Component(ingest, "Telemetry Ingest", "MQTT/HTTP handler", "Приём данных от устройств")
+    Component(storage, "Telemetry Storage", "", "Сохранение истории")
+    Component(query, "Telemetry Query", "API", "Предоставление данных пользователям")
+
+}
+
+Rel(ingest, storage, "Сохраняет")
+Rel(query, storage, "Читает")
+
+@enduml
