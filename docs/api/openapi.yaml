@@ -1,0 +1,151 @@
+openapi: 3.0.3
+info:
+  title: WarmHouse REST API
+  version: 1.0.0
+  description: API экосистемы умного дома Тёплый дом
+
+servers:
+  - url: https://api.warmhouse.ru/v1
+
+components:
+  schemas:
+    Device:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "a1b2c3d4-e5f6-7890-g1h2-i3j4k5l6m7n8"
+        houseId:
+          type: string
+          format: uuid
+        typeId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: "Датчик температуры в гостиной"
+        serialNumber:
+          type: string
+          example: "TH-2025-001234"
+        status:
+          type: string
+          enum: [active, inactive, error]
+        isOnline:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    Telemetry:
+      type: object
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+        value:
+          type: number
+          example: 23.5
+        unit:
+          type: string
+          example: "°C"
+        recordedAt:
+          type: string
+          format: date-time
+
+    Command:
+      type: object
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum: [turn_on, turn_off, set_temperature]
+        payload:
+          type: object
+          additionalProperties: true
+
+paths:
+  /devices:
+    get:
+      summary: Получить список всех устройств дома
+      parameters:
+        - name: houseId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Список устройств
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Device'
+    post:
+      summary: Зарегистрировать новое устройство
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Device'
+      responses:
+        '201':
+          description: Устройство успешно зарегистрировано
+  /devices/{deviceId}/status:
+    get:
+      summary: Получить текущее состояние устройства
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Состояние устройства
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '404':
+          description: Устройство не найдено
+  /telemetry/{deviceId}:
+    get:
+      summary: Получить последние данные телеметрии
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Последние данные
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Telemetry'
+  /commands:
+    post:
+      summary: Отправить команду на устройство
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Command'
+      responses:
+        '202':
+          description: Команда принята к выполнению
+        '400':
+          description: Некорректный запрос

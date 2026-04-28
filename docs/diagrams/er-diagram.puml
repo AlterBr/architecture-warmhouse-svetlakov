@@ -1,0 +1,52 @@
+@startuml
+!define primary_key <b><color:#b8860b>PK</color></b>
+!define foreign_key <b><color:#4682b4>FK</color></b>
+
+entity "User" as user {
+  * id : UUID <<primary_key>>
+  --
+  * email : VARCHAR
+  * password_hash : VARCHAR
+  * name : VARCHAR
+}
+
+entity "House" as house {
+  * id : UUID <<primary_key>>
+  --
+  * user_id : UUID <<foreign_key>>
+  * address : VARCHAR
+}
+
+entity "DeviceType" as device_type {
+  * id : UUID <<primary_key>>
+  --
+  * name : VARCHAR          // "Temperature Sensor", "Light", "Gate" и т.д.
+  * protocol : VARCHAR      // MQTT, HTTP и т.д.
+}
+
+entity "Device" as device {
+  * id : UUID <<primary_key>>
+  --
+  * house_id : UUID <<foreign_key>>
+  * type_id : UUID <<foreign_key>>
+  * serial_number : VARCHAR
+  * name : VARCHAR
+  * status : VARCHAR        // active, inactive, error
+  * is_online : BOOLEAN
+}
+
+entity "Telemetry" as telemetry {
+  * id : UUID <<primary_key>>
+  --
+  * device_id : UUID <<foreign_key>>
+  * value : FLOAT           // температура, состояние и т.д.
+  * unit : VARCHAR          // °C, %, on/off и т.д.
+  * recorded_at : TIMESTAMP
+}
+
+user ||--o{ house : "владеет"
+house ||--o{ device : "содержит"
+device_type ||--o{ device : "имеет тип"
+device ||--o{ telemetry : "генерирует"
+
+@enduml

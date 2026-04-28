@@ -1,0 +1,28 @@
+@startuml
+title Code Diagram: Control Service - Rule Engine
+
+class ControlService {
+  + handleCommand(command: Command)
+  + executeScenario(scenarioId: String)
+}
+
+class RuleEngine {
+  + evaluateRules(telemetry: TelemetryData, targetTemp: double): Action
+  - rules: List<Rule>
+}
+
+class CommandHandler {
+  + sendCommand(deviceId: String, action: Action)
+}
+
+class TelemetryData {
+  + deviceId: String
+  + temperature: double
+  + timestamp: DateTime
+}
+
+ControlService --> RuleEngine : использует
+RuleEngine --> TelemetryData : работает с
+RuleEngine --> CommandHandler : вызывает при необходимости
+
+@enduml

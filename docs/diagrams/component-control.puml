@@ -1,0 +1,15 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+Container_Boundary(control_svc, "Control Service") {
+
+    Component(command_api, "Command API", "REST", "Приём команд от пользователя")
+    Component(rule_engine, "Rule Engine", "Бизнес-логика", "Выполнение сценариев и автоматизации")
+    Component(command_handler, "Command Handler", "", "Отправка команд на устройства")
+
+}
+
+Rel(command_api, rule_engine, "Передаёт команды")
+Rel(rule_engine, command_handler, "Выполняет")
+
+@enduml
